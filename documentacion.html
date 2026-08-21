@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cómo funciona — Conciliaciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<header class="cabecera">
+  <div class="cabecera-interna">
+    <h1>Cómo<br>funciona</h1>
+    <p class="lema">Qué hacen las dos herramientas con cada número,
+    explicado sin tecnicismos.<br>
+    Primero la conciliación con el banco, después la de tarjetas.</p>
+    <p class="lema"><a class="enlace-claro" href="index.html">← Volver a conciliar</a></p>
+  </div>
+</header>
+
+<main>
+
+  <section class="paso">
+    <div class="paso-titulo"><span class="sello">La idea</span><h2>Qué es conciliar</h2></div>
+    <p>Hay dos registros de la misma plata: el <strong>libro</strong> (lo que
+    nosotros anotamos) y el <strong>extracto</strong> (lo que el banco dice que
+    entró). Conciliar es cruzarlos para encontrar qué coincide y qué no.
+    Lo que queda sin pareja de un lado o del otro es lo único que hay que
+    revisar a mano: plata anotada que el banco no muestra, o plata que el
+    banco muestra y no está anotada.</p>
+    <p>La herramienta compara <strong>importes</strong>. No lee los textos de
+    los conceptos ni decide por su cuenta: hace la parte mecánica del cruce
+    y deja el criterio final a quien revisa.</p>
+  </section>
+
+  <section class="paso">
+    <div class="paso-titulo"><span class="sello">Antes de empezar</span><h2>Qué queda afuera y por qué</h2></div>
+    <p>Antes de cruzar, algunas filas se apartan. La regla de oro:
+    <strong>nada se descarta en silencio</strong> — toda fila apartada figura
+    en la hoja «Excluidos» del Excel final, con su motivo escrito.</p>
+    <dl class="glosario">
+      <dt>Filas pintadas de color</dt>
+      <dd>Las que vos marcás en el Paso 2. Sirve para apartar filas que no son
+      movimientos reales (por ejemplo, subtotales de recaudaciones que ya están
+      cargadas una por una en otras filas: si entraran, la misma plata contaría
+      dos veces).</dd>
+      <dt>Conceptos exactos</dt>
+      <dd>Filas cuyo texto de concepto coincide <strong>completo</strong> con
+      lo que escribiste (típico: el saldo inicial, que es un arrastre del mes
+      anterior, no un movimiento). Coincidencia completa quiere decir que una
+      fila que apenas <em>contiene</em> ese texto adentro de una frase más
+      larga NO se toca.</dd>
+      <dt>Filas de totales</dt>
+      <dd>Se detectan solas: una fila con importe pero sin fecha y sin concepto
+      es la suma que la propia planilla trae al final. Es estructura, no
+      movimiento.</dd>
+      <dt>Importes en cero</dt>
+      <dd>Un $0,00 empareja con cualquier otro $0,00 sin decir nada. Se
+      apartan, salvo que actives «Conciliar también importes en cero».</dd>
+    </dl>
+    <p>Control de cuadre: en el Resumen del Excel vas a ver que
+    <span class="mono-inline">conciliables + excluidos</span> da exactamente el
+    total de filas con importe del archivo. Ningún peso puede evaporarse.</p>
+  </section>
+
+  <section class="paso">
+    <div class="paso-titulo"><span class="sello">Fase 1</span><h2>Importes exactos</h2></div>
+    <p>Busca importes <strong>idénticos al centavo</strong> entre las dos
+    hojas y los empareja uno a uno. Es la fase más simple y la más segura.</p>
+    <div class="ejemplo">
+      <p class="ejemplo-titulo">Ejemplo</p>
+      <p>$8.000 aparece 3 veces en el libro y 2 en el extracto →
+      se forman 2 parejas y queda 1 movimiento de $8.000 del libro como
+      pendiente. Nunca se usa una misma fila dos veces.</p>
+    </div>
+    <p>Importante saber: esta fase <strong>no mira la fecha ni el
+    concepto</strong>, solo el importe. Es a propósito: es normal que el libro
+    registre un día y el banco acredite otro. La consecuencia es que, cuando un
+    importe se repite varias veces, la elección de cuál fila del libro va con
+    cuál del banco es indistinta — cualquier apareo entre importes iguales
+    da el mismo resultado global.</p>
+  </section>
+
+  <section class="paso">
+    <div class="paso-titulo"><span class="sello">Fase 2A</span><h2>Diferencias de centavos</h2></div>
+    <p>Entre lo que quedó sin pareja, busca pares que difieran en menos de la
+    <strong>tolerancia</strong> (viene en $1,00 y se cambia en «Ajustes
+    finos»). Son los redondeos típicos: el sistema anota $45.410,31 y el banco
+    acredita $45.410,00.</p>
+    <p>Si un importe tiene varios candidatos posibles, se queda con el de
+    <strong>menor diferencia</strong>. En el Excel, la hoja «Dif centavos»
+    muestra cada par con su diferencia calculada.</p>
+  </section>
+
+  <section class="paso">
+    <div class="paso-titulo"><span class="sello">Fase 2B</span><h2>Combinaciones</h2></div>
+    <p>La fase más potente y la que pide más criterio al revisar. Busca casos
+    donde <strong>un movimiento de una hoja es la suma exacta de varios de la
+    otra</strong>, en las dos direcciones:</p>
+    <dl class="glosario">
+      <dt>1 libro = N extracto</dt>
+      <dd>Un asiento global del libro que el banco muestra repartido en varias
+      acreditaciones.</dd>
+      <dt>1 extracto = N libro</dt>
+      <dd>Un depósito o transferencia del banco que agrupa varios recibos
+      anotados por separado.</dd>
+    </dl>
+    <div class="ejemplo">
+      <p class="ejemplo-titulo">Ejemplo</p>
+      <p>El banco acredita $491.738 el 13/08. En el libro hay dos recibos de
+      $245.869 del 11/08. Como $245.869 + $245.869 = $491.738 y las fechas
+      están cerca, se arma el grupo.</p>
+    </div>
+    <p>Para no armar cualquier cosa, hay límites: los movimientos combinados
+    tienen que estar dentro de la <strong>ventana de fechas</strong> (viene en
+    4 días) y cada grupo tiene un <strong>máximo de integrantes</strong>
+    (viene en 10). La suma es siempre exacta al centavo.</p>
+    <h3>La advertencia que importa</h3>
+    <p>Que varios números sumen justo otro número puede ser
+    <strong>casualidad matemática</strong>, sobre todo con importes redondos.
+    Por eso cada grupo sale etiquetado:</p>
+    <dl class="glosario">
+      <dt><span class="etiqueta-conf conf-alta">ALTA</span></dt>
+      <dd>Todas las fechas del grupo a 1 día o menos del movimiento que
+      explican. Muy probablemente real.</dd>
+      <dt><span class="etiqueta-conf conf-media">MEDIA</span></dt>
+      <dd>Fechas a hasta 3 días y grupos chicos (4 integrantes o menos).
+      Verosímil, conviene una mirada.</dd>
+      <dt><span class="etiqueta-conf conf-baja">BAJA</span></dt>
+      <dd>Fechas lejanas, grupos grandes o con la fila «AJUSTE» adentro.
+      <strong>Revisar a mano siempre</strong> antes de darlo por bueno. Si un
+      grupo BAJA no te cierra, sus integrantes vuelven a ser pendientes.</dd>
+    </dl>
+    <p>En la hoja «Combinaciones» del Excel, cada grupo trae una columna
+    «Control grupo» con una fórmula que verifica que la suma dé cero: podés
+    comprobarlo vos mismo en el archivo.</p>
+  </section>
+
+  <section class="paso">
+    <div class="paso-titulo"><span class="sello">Resultado</span><h2>Cómo leer el Excel</h2></div>
+    <dl class="glosario">
+      <dt>Resumen</dt>
+      <dd>Los totales de cada fase, el control de cuadre y las reglas de
+      exclusión que se aplicaron en esta corrida.</dd>
+      <dt>Excluidos</dt>
+      <dd>Cada fila apartada, con hoja, fila, importe y motivo.</dd>
+      <dt>Match exacto</dt>
+      <dd>Las parejas de la Fase 1, lado a lado.</dd>
+      <dt>Dif centavos</dt>
+      <dd>Los pares de la Fase 2A con su diferencia.</dd>
+      <dt>Combinaciones</dt>
+      <dd>Los grupos de la Fase 2B con su confianza y su control de suma.</dd>
+      <dt>Pendientes libro / Pendientes extracto</dt>
+      <dd>Lo que quedó sin explicar de cada lado. <strong>Esto es lo que hay
+      que trabajar a mano</strong>: buscar cheques en tránsito, débitos no
+      contabilizados, errores de carga, movimientos de otro período.</dd>
+    </dl>
+  </section>
+
+  <section class="paso">
+    <div class="paso-titulo"><span class="sello">Garantías</span><h2>Qué se verifica solo, y qué no</h2></div>
+    <p>En cada corrida, antes de entregar el Excel, la herramienta se
+    controla a sí misma:</p>
+    <dl class="glosario">
+      <dt>Cada movimiento en un solo lugar</dt>
+      <dd>Ningún movimiento puede figurar en dos hojas del resultado a la
+      vez, ni desaparecer. Si esto falla, no se genera el Excel y aparece un
+      error.</dd>
+      <dt>Sumas exactas</dt>
+      <dd>Todos los cálculos se hacen en centavos enteros (sin decimales
+      flotantes), así $0,01 nunca se pierde por redondeo. Cada pareja y cada
+      grupo se re-verifica antes de salir.</dd>
+      <dt>Privacidad</dt>
+      <dd>Todo el cálculo ocurre en tu navegador. El archivo no se sube a
+      ningún servidor.</dd>
+    </dl>
+    <p><strong>Lo que la herramienta no puede garantizar:</strong> que una
+    pareja o un grupo correspondan a la operación real del mundo. La
+    aritmética es exacta; el criterio contable final es de quien revisa.
+    En particular, los grupos BAJA merecen siempre una mirada humana.</p>
+  </section>
+
+  <!-- ==================== SEGUNDA HERRAMIENTA: TARJETAS ==================== -->
+
+  <section class="paso">
+    <div class="paso-titulo"><span class="sello">Tarjetas</span><h2>Qué es la conciliación de tarjetas</h2></div>
+    <p>Acá también hay dos registros de la misma plata, pero distintos: el
+    <strong>Excel de ventas</strong> (cada venta con tarjeta que anotamos, con
+    su fecha y su número de lote) y los <strong>resúmenes de liquidación</strong>
+    que manda el banco (los .docx de Visa, Mastercard, etc., donde dice qué
+    lotes pagó, cuándo y por cuánto).</p>
+    <p>La diferencia con la conciliación del banco: acá los dos lados
+    comparten una clave, el <strong>número de LOTE</strong> (el cierre de la
+    posnet). Por eso no hace falta adivinar parejas por importe: cada lote del
+    Excel se busca directamente en los resúmenes.</p>
+  </section>
+
+  <section class="paso">
+    <div class="paso-titulo"><span class="sello">Tarjetas</span><h2>Un lote puede venir repartido en dos tarjetas</h2></div>
+    <p>En un mismo cierre de lote puede haber ventas con Visa y ventas con
+    Mastercard. El banco las liquida por separado, cada una en su resumen,
+    pero el Excel de ventas no dice de qué tarjeta fue cada operación.</p>
+    <p>La herramienta lo resuelve con la misma matemática de combinaciones de
+    la Fase 2B: para cada tarjeta busca <strong>qué ventas exactas del lote
+    suman lo que esa tarjeta presentó</strong>, al centavo. Cada tarjeta queda
+    en su propia fila, nunca sumadas.</p>
+    <div class="ejemplo">
+      <p class="ejemplo-titulo">Ejemplo</p>
+      <p>El lote 318 tiene 4 ventas en el Excel: $86.000, $139.000, $52.000 y
+      $87.000. Mastercard presentó $87.000 (1 venta) y Visa $277.000
+      (3 ventas). Como $86.000 + $139.000 + $52.000 = $277.000 justo, la
+      separación queda: la venta de $87.000 fue con Mastercard y las otras
+      tres con Visa.</p>
+    </div>
+    <p>Si ninguna combinación de ventas suma lo presentado, la fila sale con
+    estado <strong>DIFERENCIA</strong> y hay que mirarla a mano: puede ser una
+    venta mal cargada o un lote mal anotado.</p>
+  </section>
+
+  <section class="paso">
+    <div class="paso-titulo"><span class="sello">Tarjetas</span><h2>Pendientes, una venta por fila</h2></div>
+    <p>Las ventas que ninguna tarjeta liquidó en el período quedan con estado
+    <strong>PENDIENTE</strong>, y se listan <strong>una por una</strong>, cada
+    una con su fecha, su lote y su descripción original. No se agrupan: así el
+    mes siguiente se puede rastrear cada venta puntual contra el resumen
+    nuevo. Si hace falta verlas agrupadas, se filtra por lote en el Excel y
+    los totales se recalculan solos.</p>
+    <p>Lo normal es que sean las ventas de fin de mes: el banco las presenta
+    pero las liquida en el resumen del mes siguiente. Por eso conviene
+    <strong>guardar el Excel de cada mes</strong> y verificar que los
+    pendientes de julio aparezcan cobrados en agosto.</p>
+    <p>Además, si una venta pendiente tiene un monto muy fuera de lo habitual
+    de la planilla, sale marcada como <strong>MONTO ATÍPICO</strong>: suele
+    ser algo que se anotó como tarjeta pero entró por otro medio de pago.</p>
+  </section>
+
+  <section class="paso">
+    <div class="paso-titulo"><span class="sello">Tarjetas</span><h2>Contracargos y lotes «solo en resumen»</h2></div>
+    <dl class="glosario">
+      <dt>Solo en resumen</dt>
+      <dd>Un lote que el banco liquidó pero que no tiene ninguna venta en el
+      Excel. Puede ser una venta sin anotar — o una venta revertida.</dd>
+      <dt>Contracargo</dt>
+      <dd>Una venta que el banco da de baja (desconocimiento del cliente,
+      error, etc.): aparece en el resumen con monto <strong>negativo</strong>.</dd>
+    </dl>
+    <p>La herramienta cruza las dos cosas: si un lote «solo en resumen» tiene
+    un contracargo por el mismo monto con signo contrario, lo dice en la
+    observación — <strong>efecto neto cero</strong>, el banco presentó la
+    venta y después la revirtió. No hay plata perdida, solo ida y vuelta.</p>
+  </section>
+
+  <section class="paso">
+    <div class="paso-titulo"><span class="sello">Tarjetas</span><h2>Cómo leer el Excel de tarjetas</h2></div>
+    <dl class="glosario">
+      <dt>Conciliacion</dt>
+      <dd>Una fila por lote y tarjeta (y una por venta pendiente), con estado
+      OK / PENDIENTE / DIFERENCIA / SOLO EN RESUMEN. Tiene
+      <strong>autofiltro</strong>: al filtrar por Tarjeta, Estado o Lote, los
+      totales de abajo se recalculan según lo filtrado.</dd>
+      <dt>Detalle resumenes</dt>
+      <dd>Cada renglón de liquidación tal como se leyó de los .docx del banco:
+      tarjeta, lote, número de liquidación, fechas de presentación y de pago,
+      cantidad de ventas, plan y monto. Sirve para auditar cualquier lote
+      puntual contra el papel.</dd>
+      <dt>Resumen</dt>
+      <dd>Los totales generales y las observaciones. Las observaciones no las
+      escribe una inteligencia artificial: salen de reglas fijas sobre los
+      números (lotes repartidos, contracargos que se anulan, pendientes de fin
+      de mes, montos atípicos), así todos los meses se explican igual.</dd>
+    </dl>
+  </section>
+
+  <section class="paso">
+    <div class="paso-titulo"><span class="sello">Tarjetas</span><h2>Garantías de la conciliación de tarjetas</h2></div>
+    <p>Igual que la del banco, antes de entregar el Excel se controla a sí
+    misma, y si algo no cierra se detiene con un error en vez de entregar un
+    resultado dudoso:</p>
+    <dl class="glosario">
+      <dt>Cada venta en un solo lugar</dt>
+      <dd>La suma de las ventas asignadas a tarjetas más las pendientes tiene
+      que dar exactamente el total del Excel, y la cantidad de ventas
+      repartidas tiene que ser exactamente la cantidad de ventas leídas.</dd>
+      <dt>Control contra el propio resumen</dt>
+      <dd>Cada resumen del banco trae impreso su «TOTAL PRESENTADO». La
+      herramienta compara ese número contra la suma de todos los renglones que
+      leyó del documento: si no coinciden al centavo, la lectura del .docx
+      falló y se avisa en vez de seguir.</dd>
+      <dt>Centavos enteros y privacidad</dt>
+      <dd>Igual que la conciliación del banco: toda la aritmética en centavos
+      enteros, y todo el cálculo en tu navegador, sin subir nada a ningún
+      servidor.</dd>
+    </dl>
+    <p><strong>Lo que no puede garantizar:</strong> que la separación por
+    tarjeta corresponda a las operaciones reales cuando hay varias
+    combinaciones numéricamente posibles, ni que un pendiente sea de verdad
+    una venta de fin de mes. La aritmética es exacta; el criterio final, como
+    siempre, es de quien revisa.</p>
+  </section>
+
+</main>
+
+<footer class="pie">
+  <p><a href="index.html">← Volver a conciliar</a></p>
+  <p>El cálculo corre acá, en tu navegador. Ningún dato viaja a ningún servidor.</p>
+</footer>
+
+</body>
+</html>

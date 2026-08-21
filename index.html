@@ -1,0 +1,224 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Conciliaciones</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&family=IBM+Plex+Mono:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+
+<header class="cabecera">
+  <div class="cabecera-interna">
+    <h1>Conciliaciones</h1>
+    <p class="lema">Banco: libro contra extracto. Tarjetas: resúmenes contra
+    ventas, por lote. Todo al centavo.<br>
+    Los archivos no salen de este dispositivo.</p>
+    <p class="lema"><a class="enlace-claro" href="documentacion.html">¿Cómo hace los cálculos? Leé la explicación completa →</a></p>
+    <div id="estado-motor" class="motor" aria-live="polite">
+      <span class="spinner" aria-hidden="true"></span>
+      <span id="estado-motor-texto">Preparando el motor de cálculo…</span>
+    </div>
+  </div>
+</header>
+
+<main>
+
+  <nav class="modos" aria-label="Tipo de conciliación">
+    <button type="button" class="modo activo" id="modo-banco">Banco</button>
+    <button type="button" class="modo" id="modo-tarjetas">Tarjetas</button>
+  </nav>
+
+  <!-- ============ VISTA BANCO (la herramienta original, intacta) ============ -->
+  <div id="vista-banco">
+
+  <!-- PASO 1: archivo -->
+  <section class="paso" id="paso-archivo">
+    <div class="paso-titulo"><span class="sello">Paso 1</span><h2>Elegir el archivo</h2></div>
+    <p class="ayuda">Un Excel (.xlsx) con dos hojas: el libro contable y el extracto del banco.</p>
+
+    <label class="zona-archivo" id="zona-archivo" for="input-archivo">
+      <input type="file" id="input-archivo" accept=".xlsx" disabled>
+      <span class="zona-icono" aria-hidden="true">▦</span>
+      <span class="zona-texto" id="zona-texto">Tocá acá para elegir el archivo<br>
+      <small>o arrastralo a este recuadro</small></span>
+    </label>
+
+    <details class="avanzada" id="config-hojas">
+      <summary>Dónde están los datos (ya viene configurado para nuestro banco)</summary>
+      <div class="grilla-config">
+        <fieldset>
+          <legend>Libro contable</legend>
+          <label>Hoja <select id="hoja1"></select></label>
+          <label>Columna de importes <input id="col1" value="C" size="3"></label>
+          <label>Columna de fecha <input id="fecha1" value="A" size="3"></label>
+          <label>Columna de concepto <input id="conc1" value="B" size="3"></label>
+          <label>Primera fila de datos <input id="desde1" type="number" value="7" min="1"></label>
+        </fieldset>
+        <fieldset>
+          <legend>Extracto del banco</legend>
+          <label>Hoja <select id="hoja2"></select></label>
+          <label>Columna de importes <input id="col2" value="G" size="3"></label>
+          <label>Columna de fecha <input id="fecha2" value="A" size="3"></label>
+          <label>Columna de concepto <input id="conc2" value="C" size="3"></label>
+          <label>Primera fila de datos <input id="desde2" type="number" value="4" min="1"></label>
+        </fieldset>
+      </div>
+      <button type="button" class="secundario" id="btn-reanalizar">Volver a analizar con esta configuración</button>
+    </details>
+  </section>
+
+  <!-- PASO 2: reglas -->
+  <section class="paso oculto" id="paso-reglas">
+    <div class="paso-titulo"><span class="sello">Paso 2</span><h2>Qué dejar afuera</h2></div>
+    <p class="ayuda">Nada se descarta en silencio: todo lo excluido aparece en el Excel final,
+    en la hoja «Excluidos», con su motivo.</p>
+
+    <h3>Filas pintadas de color</h3>
+    <p class="ayuda">Estos son los colores que encontramos en el archivo.
+    Marcá los que <strong>no</strong> deben entrar en la conciliación.</p>
+    <div id="lista-colores"></div>
+
+    <h3>Conceptos exactos</h3>
+    <p class="ayuda">Un renglón por concepto. Se excluye solo si el texto coincide
+    <strong>completo</strong>, no si apenas lo contiene.</p>
+    <textarea id="conceptos" rows="3" spellcheck="false">Carga Saldo Inicial Banco Frances - INGRESO SALDO ANTERIOR</textarea>
+
+    <h3>Filas puntuales</h3>
+    <div class="grilla-config">
+      <label>Del libro (ej: 394, 420-421) <input id="excluir-filas1" placeholder="ninguna"></label>
+      <label>Del extracto <input id="excluir-filas2" placeholder="ninguna"></label>
+    </div>
+
+    <details class="avanzada">
+      <summary>Ajustes finos</summary>
+      <div class="grilla-config">
+        <label>Hasta qué fase
+          <select id="hasta-fase">
+            <option value="1">Fase 1: solo importes exactos</option>
+            <option value="2a">Fase 2A: + diferencias de centavos</option>
+            <option value="2b" selected>Fase 2B: + combinaciones (completa)</option>
+          </select>
+        </label>
+        <label>Tolerancia de centavos ($) <input id="tolerancia" type="number" value="1.00" step="0.01" min="0"></label>
+        <label>Ventana de fechas (días) <input id="ventana" type="number" value="4" min="0"></label>
+        <label>Máximo de items por combinación <input id="max-items" type="number" value="10" min="2"></label>
+        <label class="fila-check"><input id="incluir-ceros" type="checkbox"> Conciliar también importes en cero</label>
+      </div>
+    </details>
+
+    <button type="button" class="principal" id="btn-conciliar">Conciliar</button>
+  </section>
+
+  <!-- PASO 3: resultado -->
+  <section class="paso oculto" id="paso-resultado">
+    <div class="paso-titulo"><span class="sello">Paso 3</span><h2>Resultado</h2></div>
+
+    <div class="cinta" id="cinta"></div>
+
+    <button type="button" class="principal" id="btn-descargar">Descargar el Excel completo</button>
+    <p class="ayuda">El Excel trae el detalle fila por fila: matcheados, centavos,
+    combinaciones con su nivel de confianza, pendientes de cada hoja y excluidos.</p>
+
+    <details class="avanzada" id="detalle-excluidos">
+      <summary>Ver lo que quedó excluido</summary>
+      <div class="tabla-scroll"><table id="tabla-excluidos">
+        <thead><tr><th>Hoja</th><th>Fila</th><th class="num">Importe</th><th>Motivo</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </details>
+  </section>
+
+  </div>
+
+  <!-- ============ VISTA TARJETAS (conciliación crediticia) ============ -->
+  <div id="vista-tarjetas" class="oculto">
+
+  <!-- PASO 1: archivos -->
+  <section class="paso" id="tj-paso-archivos">
+    <div class="paso-titulo"><span class="sello">Paso 1</span><h2>Elegir los archivos</h2></div>
+    <p class="ayuda">El Excel (.xlsx) de ventas con tarjeta (con su columna de LOTE)
+    y los resúmenes de liquidación del banco (.docx), uno por tarjeta.</p>
+
+    <h3>Excel de ventas</h3>
+    <label class="zona-archivo" id="tj-zona-ventas" for="tj-input-ventas">
+      <input type="file" id="tj-input-ventas" accept=".xlsx" disabled>
+      <span class="zona-icono" aria-hidden="true">▦</span>
+      <span class="zona-texto" id="tj-texto-ventas">Tocá acá para elegir el Excel de ventas<br>
+      <small>o arrastralo a este recuadro</small></span>
+    </label>
+
+    <h3>Resúmenes del banco</h3>
+    <label class="zona-archivo" id="tj-zona-resumenes" for="tj-input-resumenes">
+      <input type="file" id="tj-input-resumenes" accept=".docx" multiple disabled>
+      <span class="zona-icono" aria-hidden="true">▤</span>
+      <span class="zona-texto">Tocá acá para elegir los resúmenes (.docx)<br>
+      <small>podés elegir varios a la vez, uno por tarjeta</small></span>
+    </label>
+    <p class="ayuda">La tarjeta se deduce del nombre del archivo (Visa, Mastercard…).
+    Si no la adivina bien, corregila acá:</p>
+    <div id="tj-lista-resumenes"></div>
+
+    <details class="avanzada">
+      <summary>Dónde están los datos del Excel (ya viene configurado para nuestra planilla)</summary>
+      <div class="grilla-config">
+        <fieldset>
+          <legend>Excel de ventas</legend>
+          <label>Hoja <select id="tj-hoja"><option value="">(hoja activa)</option></select></label>
+          <label>Columna de fecha <input id="tj-col-fecha" value="A" size="3"></label>
+          <label>Columna de descripción <input id="tj-col-desc" value="B" size="3"></label>
+          <label>Columna de lote <input id="tj-col-lote" value="C" size="3"></label>
+          <label>Columna de importe <input id="tj-col-importe" value="D" size="3"></label>
+          <label>Primera fila de datos <input id="tj-desde" type="number" min="1" placeholder="después del encabezado LOTE"></label>
+        </fieldset>
+      </div>
+    </details>
+
+    <button type="button" class="principal" id="tj-btn-conciliar" disabled>Conciliar tarjetas</button>
+  </section>
+
+  <!-- PASO 2: resultado -->
+  <section class="paso oculto" id="tj-paso-resultado">
+    <div class="paso-titulo"><span class="sello">Paso 2</span><h2>Resultado</h2></div>
+
+    <div class="cinta" id="tj-cinta"></div>
+
+    <h3>Observaciones</h3>
+    <p class="ayuda">Deducidas por reglas fijas a partir de los números:
+    las mismas van escritas en la hoja «Resumen» del Excel.</p>
+    <ul class="notas" id="tj-notas"></ul>
+
+    <button type="button" class="principal" id="tj-btn-descargar">Descargar el Excel completo</button>
+    <p class="ayuda">El Excel trae una fila por lote y tarjeta, las ventas pendientes
+    una por una (con fecha, lote y descripción), y filtros: al filtrar por Tarjeta,
+    Estado o Lote, los totales se recalculan solos.</p>
+
+    <details class="avanzada" id="tj-detalle-pendientes">
+      <summary>Ver las ventas pendientes</summary>
+      <div class="tabla-scroll"><table id="tj-tabla-pendientes">
+        <thead><tr><th>Lote</th><th>Fecha</th><th class="num">Importe</th><th>Detalle</th></tr></thead>
+        <tbody></tbody>
+      </table></div>
+    </details>
+  </section>
+
+  </div>
+
+  <div class="error oculto" id="caja-error" role="alert"></div>
+
+</main>
+
+<footer class="pie">
+  <p><a href="documentacion.html">Cómo funcionan las conciliaciones</a></p>
+  <p>El cálculo corre acá, en tu navegador. Ningún dato viaja a ningún servidor.</p>
+</footer>
+
+<script src="https://cdn.jsdelivr.net/pyodide/v0.26.4/full/pyodide.js"></script>
+<script src="js/comun.js"></script>
+<script src="js/banco.js"></script>
+<script src="js/tarjetas.js"></script>
+</body>
+</html>
